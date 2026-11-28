@@ -14,7 +14,7 @@ function updateDeathDisplay() {
 document.getElementById('death-up').addEventListener('click', () => {
   deaths++;
   updateDeathDisplay();
-}
+}); // <-- THE TYPO WAS HERE
 
 document.getElementById('death-down').addEventListener('click', () => {
   if (deaths > 0) {
@@ -26,7 +26,7 @@ document.getElementById('death-down').addEventListener('click', () => {
 document.getElementById('death-reset').addEventListener('click', () => {
   deaths = 0;
   updateDeathDisplay();
-}
+});
 
 function getBeaten() {
   const raw = localStorage.getItem(BEATEN_KEY);
@@ -49,6 +49,7 @@ function markBeaten(id) {
 async function renderBosses() {
   try {
     const res = await fetch(BOSS_DATA_URL);
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const bosses = await res.json();
     const beaten = getBeaten();
     const upcoming = bosses.filter(b => !beaten.includes(b.id));
@@ -79,9 +80,9 @@ async function renderBosses() {
     });
   } catch (err) {
     console.error(err);
-    bossListEl.innerHTML = '<div class="no-bosses">Failed to load boss data.</div>';
+    bossListEl.innerHTML = `<div class="no-bosses" style="color: #ff5555;">Error loading bosses: ${err.message}<br>Check your boss_data.json file!</div>`;
   }
 }
 
 renderBosses();
-setInterval(renderBosses, 30000); // refresh every 30 seconds
+setInterval(renderBosses, 30000);
